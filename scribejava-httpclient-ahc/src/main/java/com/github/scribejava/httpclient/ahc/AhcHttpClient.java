@@ -20,6 +20,7 @@ import org.asynchttpclient.BoundRequestBuilder;
 public class AhcHttpClient extends AbstractAsyncOnlyHttpClient {
 
     private final AsyncHttpClient client;
+    private final boolean internalHttpClient;
 
     public AhcHttpClient() {
         this(AhcHttpClientConfig.defaultConfig());
@@ -28,15 +29,19 @@ public class AhcHttpClient extends AbstractAsyncOnlyHttpClient {
     public AhcHttpClient(AhcHttpClientConfig ahcConfig) {
         final AsyncHttpClientConfig clientConfig = ahcConfig.getClientConfig();
         client = clientConfig == null ? new DefaultAsyncHttpClient() : new DefaultAsyncHttpClient(clientConfig);
+        internalHttpClient = true;
     }
 
     public AhcHttpClient(AsyncHttpClient ahcClient) {
         client = ahcClient;
+        internalHttpClient = false;
     }
 
     @Override
     public void close() throws IOException {
-        client.close();
+        if (internalHttpClient) {
+            client.close();
+        }
     }
 
     @Override

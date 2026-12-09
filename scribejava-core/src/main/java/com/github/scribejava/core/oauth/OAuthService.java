@@ -24,15 +24,17 @@ public abstract class OAuthService implements Closeable {
     private final String callback;
     private final String userAgent;
     private final HttpClient httpClient;
+    private final boolean internalHttpClient;
     private final OutputStream debugStream;
 
-    public OAuthService(String apiKey, String apiSecret, String callback, OutputStream debugStream,
+    protected OAuthService(String apiKey, String apiSecret, String callback, OutputStream debugStream,
             String userAgent, HttpClientConfig httpClientConfig, HttpClient httpClient) {
         this.apiKey = apiKey;
         this.apiSecret = apiSecret;
         this.callback = callback;
         this.debugStream = debugStream;
         this.userAgent = userAgent;
+        this.internalHttpClient = httpClient == null;
 
         if (httpClientConfig == null && httpClient == null) {
             this.httpClient = new JDKHttpClient(JDKHttpClientConfig.defaultConfig());
@@ -53,7 +55,9 @@ public abstract class OAuthService implements Closeable {
 
     @Override
     public void close() throws IOException {
-        httpClient.close();
+        if (internalHttpClient) {
+            httpClient.close();
+        }
     }
 
     public String getApiKey() {

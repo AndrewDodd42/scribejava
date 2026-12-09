@@ -31,6 +31,7 @@ public class ApacheHttpClient extends AbstractAsyncOnlyHttpClient {
     private final CloseableHttpAsyncClient client;
     private final Set<OAuthAsyncCompletionHandler<?>> inFlight
             = Collections.synchronizedSet(new HashSet<OAuthAsyncCompletionHandler<?>>());
+    private final boolean internalHttpClient;
 
     public ApacheHttpClient() {
         this(ApacheHttpClientConfig.defaultConfig());
@@ -41,11 +42,15 @@ public class ApacheHttpClient extends AbstractAsyncOnlyHttpClient {
     }
 
     public ApacheHttpClient(HttpAsyncClientBuilder builder) {
-        this(builder.build());
+        this(builder.build(), true);
     }
 
     public ApacheHttpClient(CloseableHttpAsyncClient client) {
+        this(client, false);
+    }
+    private ApacheHttpClient(CloseableHttpAsyncClient client, boolean internalHttpClient) {
         this.client = client;
+        this.internalHttpClient = internalHttpClient;
         this.client.start();
         // httpasyncclient 4.1 leaves exchanges in requestQueue when the I/O reactor
         // thread dies (issue 1065). Nothing completes their callbacks, so Future.get()
@@ -86,7 +91,9 @@ public class ApacheHttpClient extends AbstractAsyncOnlyHttpClient {
 
     @Override
     public void close() throws IOException {
-        client.close();
+        if (internalHttpClient) {
+            client.close();
+        }
     }
 
     @Override

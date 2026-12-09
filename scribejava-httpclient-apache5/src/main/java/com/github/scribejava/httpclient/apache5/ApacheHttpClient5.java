@@ -28,6 +28,7 @@ public class ApacheHttpClient5 extends AbstractAsyncOnlyHttpClient {
 
     private final CloseableHttpAsyncClient client;
     private final ExecutorService entityConsumerExecutor;
+    private final boolean internalHttpClient;
 
     public ApacheHttpClient5() {
         this(ApacheHttpClient5Config.defaultConfig());
@@ -38,11 +39,16 @@ public class ApacheHttpClient5 extends AbstractAsyncOnlyHttpClient {
     }
 
     public ApacheHttpClient5(HttpAsyncClientBuilder builder) {
-        this(builder.build());
+        this(builder.build(), true);
     }
 
     public ApacheHttpClient5(CloseableHttpAsyncClient client) {
+        this(client, false);
+    }
+
+    private ApacheHttpClient5(CloseableHttpAsyncClient client, boolean internalHttpClient) {
         this.client = client;
+        this.internalHttpClient = internalHttpClient;
         this.client.start();
 
         entityConsumerExecutor = Executors.newFixedThreadPool(ENTITY_CONSUMER_THREADS);
@@ -50,7 +56,9 @@ public class ApacheHttpClient5 extends AbstractAsyncOnlyHttpClient {
 
     @Override
     public void close() throws IOException {
-        client.close();
+        if (internalHttpClient) {
+            client.close();
+        }
         entityConsumerExecutor.shutdown();
     }
 

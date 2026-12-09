@@ -17,6 +17,7 @@ import java.io.File;
 public class NingHttpClient extends AbstractAsyncOnlyHttpClient {
 
     private final AsyncHttpClient client;
+    private final boolean internalHttpClient;
 
     public NingHttpClient() {
         this(NingHttpClientConfig.defaultConfig());
@@ -33,15 +34,19 @@ public class NingHttpClient extends AbstractAsyncOnlyHttpClient {
             }
             client = new AsyncHttpClient(ningAsyncHttpProviderClassName, config);
         }
+        internalHttpClient = true;
     }
 
     public NingHttpClient(AsyncHttpClient client) {
         this.client = client;
+        internalHttpClient = false;
     }
 
     @Override
     public void close() {
-        client.close();
+        if (internalHttpClient) {
+            client.close();
+        }
     }
 
     @Override

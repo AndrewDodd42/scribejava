@@ -29,6 +29,7 @@ public class OkHttpHttpClient implements HttpClient {
     private static final MediaType DEFAULT_CONTENT_TYPE_MEDIA_TYPE = MediaType.parse(DEFAULT_CONTENT_TYPE);
 
     private final OkHttpClient client;
+    private final boolean internalHttpClient;
 
     public OkHttpHttpClient() {
         this(OkHttpHttpClientConfig.defaultConfig());
@@ -37,19 +38,23 @@ public class OkHttpHttpClient implements HttpClient {
     public OkHttpHttpClient(OkHttpHttpClientConfig config) {
         final OkHttpClient.Builder clientBuilder = config.getClientBuilder();
         client = clientBuilder == null ? new OkHttpClient() : clientBuilder.build();
+        internalHttpClient = true;
     }
 
     public OkHttpHttpClient(OkHttpClient client) {
         this.client = client;
+        internalHttpClient = false;
     }
 
     @Override
     public void close() throws IOException {
-        client.dispatcher().executorService().shutdown();
-        client.connectionPool().evictAll();
-        final Cache cache = client.cache();
-        if (cache != null) {
-            cache.close();
+        if (internalHttpClient) {
+            client.dispatcher().executorService().shutdown();
+            client.connectionPool().evictAll();
+            final Cache cache = client.cache();
+            if (cache != null) {
+                cache.close();
+            }
         }
     }
 
